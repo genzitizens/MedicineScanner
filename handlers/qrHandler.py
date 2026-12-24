@@ -5,11 +5,13 @@ import qrcode
 from telegram import Update
 from telegram.ext import ContextTypes
 
-from states import MAIN_MENU,WAITING_FOR_PRODUCT_CODE
+from states import MAIN_MENU, WAITING_FOR_PRODUCT_CODE
+
 
 def is_valid_product_code(code: str) -> bool:
     # Example: DnG format like M00001a (starts with 'M', 5 digits, ends with a lowercase letter)
     return re.match(r"^M\d{5}[a-z]$", code) is not None
+
 
 async def handleProductCode(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     code = update.message.text.strip()
@@ -28,13 +30,13 @@ async def handleProductCode(update: Update, context: ContextTypes.DEFAULT_TYPE) 
 
     # 5. Send the QR image
     await update.message.reply_photo(photo=buffer, caption=f"QR code for: {code}")
-    await update.message.reply_text(
-        "You're in QR mode. Type /cancel anytime to exit."
-    )
+    await update.message.reply_text("You're in QR mode. Type /cancel anytime to exit.")
     return WAITING_FOR_PRODUCT_CODE
 
 
-async def generate_qr_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+async def generate_qr_handler(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> int:
     await update.message.reply_html(
         rf"🔍 Please input the product code in DnG format (e.g., M00001a) to generate a QR code."
     )

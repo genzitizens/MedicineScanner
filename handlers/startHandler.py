@@ -14,8 +14,11 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 
 logger = logging.getLogger(__name__)
 
+
 async def handle_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    reply_keyboard = [["/add_inventory", "/deduct_inventory", "/generate_qr", "/create_product"]]
+    reply_keyboard = [
+        ["/add_inventory", "/deduct_inventory", "/generate_qr", "/create_product"]
+    ]
     user = update.effective_user
     logger.info("User %s started the conversation.", user.first_name)
     await update.message.reply_html(
@@ -29,7 +32,7 @@ async def handle_start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
             reply_keyboard,
             one_time_keyboard=True,
             input_field_placeholder="Choose an action",
-            resize_keyboard=True
+            resize_keyboard=True,
         ),
     )
     return MAIN_MENU

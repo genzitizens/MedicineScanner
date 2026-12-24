@@ -13,7 +13,10 @@ from states import DEDUCT_INVENTORY
 
 from config import URL
 
-async def deduct_inventory_entry_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+
+async def deduct_inventory_entry_handler(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> int:
     await update.message.reply_html(
         "<b>📦 Deduct Inventory</b>\n\n"
         "Please either:\n"
@@ -23,7 +26,10 @@ async def deduct_inventory_entry_handler(update: Update, context: ContextTypes.D
     )
     return DEDUCT_INVENTORY
 
-async def deduct_inventory_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+
+async def deduct_inventory_handler(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> int:
     # ✅ Case 1: Handle photo (QR code)
     if update.message.photo and "CODE" not in context.user_data:
         await update.message.reply_text("Image detected. Decoding QR code...")
@@ -44,7 +50,9 @@ async def deduct_inventory_handler(update: Update, context: ContextTypes.DEFAULT
             )
             return DEDUCT_INVENTORY
         else:
-            await update.message.reply_text("⚠️ Could not detect any QR code. Please try again.")
+            await update.message.reply_text(
+                "⚠️ Could not detect any QR code. Please try again."
+            )
             return DEDUCT_INVENTORY
 
     # ✅ Case 2: Handle manual product code text
@@ -90,10 +98,7 @@ async def deduct_inventory_handler(update: Update, context: ContextTypes.DEFAULT
             "DATE_TIME": context.user_data["DATE_TIME"],
         }
 
-        payload = {
-            "method": "PATCH",
-            "update": json.dumps(update_data)
-        }
+        payload = {"method": "PATCH", "update": json.dumps(update_data)}
 
         try:
             response = requests.post(URL, data=payload).json()
@@ -123,8 +128,11 @@ async def deduct_inventory_handler(update: Update, context: ContextTypes.DEFAULT
 
     # ❌ Unsupported input
     else:
-        await update.message.reply_text("❌ Unsupported input. Please send a QR code photo or a product code.")
+        await update.message.reply_text(
+            "❌ Unsupported input. Please send a QR code photo or a product code."
+        )
         return DEDUCT_INVENTORY
+
 
 def decode_qr_opencv(image_bytes):
     # Convert bytes to numpy array
@@ -135,7 +143,9 @@ def decode_qr_opencv(image_bytes):
     # Apply denoising
     denoised = cv2.fastNlMeansDenoising(gray)
     detector = cv2.QRCodeDetector()
-    retval, decoded_info, points, straight_qrcode = detector.detectAndDecodeMulti(denoised)
+    retval, decoded_info, points, straight_qrcode = detector.detectAndDecodeMulti(
+        denoised
+    )
 
     if retval:
         for i, info in enumerate(decoded_info):
