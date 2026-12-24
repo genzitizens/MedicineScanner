@@ -7,7 +7,10 @@ from states import CREATE_PRODUCT, MAIN_MENU
 from config import URL
 from handlers.qrHandler import is_valid_product_code
 
-async def create_product_entry_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+
+async def create_product_entry_handler(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> int:
     await update.message.reply_html(
         "📦 *Add a New Product*\n\n"
         "Please enter the product details *line by line* in the following order:\n\n"
@@ -36,13 +39,20 @@ async def create_product_entry_handler(update: Update, context: ContextTypes.DEF
 
     return CREATE_PRODUCT
 
-async def create_product_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+
+async def create_product_handler(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> int:
     number_pattern = r"^\d+$"
     date_pattern = r"^\d{4}-\d{2}-\d{2}$"
     lines = update.message.text.strip().split("\n")
 
     # If format is wrong
-    if len(lines) != 7 or not re.match(number_pattern, lines[2]) or not re.match(date_pattern, lines[6]):
+    if (
+        len(lines) != 7
+        or not re.match(number_pattern, lines[2])
+        or not re.match(date_pattern, lines[6])
+    ):
         await update.message.reply_html(
             "❌ Error! Please follow the <b>exact order</b> and use the correct formats below:\n\n"
             "<b>Format:</b>\n"
@@ -75,16 +85,13 @@ async def create_product_handler(update: Update, context: ContextTypes.DEFAULT_T
         "BRAND": lines[3],
         "STRENGTH": lines[4],
         "PACKSIZE": lines[5],
-        "EXPIRY": lines[6]
+        "EXPIRY": lines[6],
     }
 
-    payload = {
-        "method": "POST",
-        "new_product": json.dumps(new_product)
-    }
+    payload = {"method": "POST", "new_product": json.dumps(new_product)}
 
     response = requests.post(URL, data=payload)
-    response = response.json() # Convert to JSON
+    response = response.json()  # Convert to JSON
 
     if response["code"] != 200:
         await update.message.reply_text(
@@ -104,7 +111,7 @@ async def create_product_handler(update: Update, context: ContextTypes.DEFAULT_T
             f"STRENGTH: {lines[4]}\n"
             f"PACKSIZE: {lines[5]}\n"
             f"EXPIRY: {lines[6]}\n"
-            f'ITEM_CODE: {response["new_item_code"]}\n'
+            f"ITEM_CODE: {response['new_item_code']}\n"
         )
     await update.message.reply_text(
         "You're in Create mode. Type /cancel anytime to exit."

@@ -13,7 +13,10 @@ from states import ADD_INVENTORY
 
 from config import URL
 
-async def add_inventory_entry_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+
+async def add_inventory_entry_handler(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> int:
     await update.message.reply_html(
         "<b>📦 Add Inventory</b>\n\n"
         "Please either:\n"
@@ -22,7 +25,9 @@ async def add_inventory_entry_handler(update: Update, context: ContextTypes.DEFA
         "➡️ Make sure the QR code or code is clear to avoid errors."
     )
     return ADD_INVENTORY
-'''
+
+
+"""
 async def add_inventory_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     if update.message.photo:  # ✅ handle photo
         await update.message.reply_text("Image detected. Decoding QR code...")
@@ -50,8 +55,12 @@ async def add_inventory_handler(update: Update, context: ContextTypes.DEFAULT_TY
         await update.message.reply_text("❌ Unsupported input. Please send text or a QR code photo.")
 
     return ADD_INVENTORY
-'''
-async def add_inventory_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+"""
+
+
+async def add_inventory_handler(
+    update: Update, context: ContextTypes.DEFAULT_TYPE
+) -> int:
     # ✅ Case 1: Handle photo (QR code)
     if update.message.photo and "CODE" not in context.user_data:
         await update.message.reply_text("Image detected. Decoding QR code...")
@@ -72,7 +81,9 @@ async def add_inventory_handler(update: Update, context: ContextTypes.DEFAULT_TY
             )
             return ADD_INVENTORY
         else:
-            await update.message.reply_text("⚠️ Could not detect any QR code. Please try again.")
+            await update.message.reply_text(
+                "⚠️ Could not detect any QR code. Please try again."
+            )
             return ADD_INVENTORY
 
     # ✅ Case 2: Handle manual product code text
@@ -118,10 +129,7 @@ async def add_inventory_handler(update: Update, context: ContextTypes.DEFAULT_TY
             "DATE_TIME": context.user_data["DATE_TIME"],
         }
 
-        payload = {
-            "method": "PATCH",
-            "update": json.dumps(update_data)
-        }
+        payload = {"method": "PATCH", "update": json.dumps(update_data)}
 
         try:
             response = requests.post(URL, data=payload).json()
@@ -142,7 +150,8 @@ async def add_inventory_handler(update: Update, context: ContextTypes.DEFAULT_TY
                 f"📦 Product: {response['productName']} ({response['productCode']})\n"
                 f"🔢 Quantity: {response['previousQuantity']} ➝ {response['updatedQuantity']}\n"
                 f"💬 Remarks: {response.get('remarks', '-')}\n"
-                f"You are in add_inventory mode. Enter /cancel to exit\n")
+                f"You are in add_inventory mode. Enter /cancel to exit\n"
+            )
 
         # clear memory for next operation
         context.user_data.clear()
@@ -150,9 +159,12 @@ async def add_inventory_handler(update: Update, context: ContextTypes.DEFAULT_TY
 
     # ❌ Unsupported input
     else:
-        await update.message.reply_text("❌ Unsupported input. Please send a QR code photo or a product code.\n"
-                                        f"You are in add_inventory mode. Enter /cancel to exit\n")
+        await update.message.reply_text(
+            "❌ Unsupported input. Please send a QR code photo or a product code.\n"
+            f"You are in add_inventory mode. Enter /cancel to exit\n"
+        )
         return ADD_INVENTORY
+
 
 def decode_qr_opencv(image_bytes):
     # Convert bytes to numpy array
@@ -163,7 +175,9 @@ def decode_qr_opencv(image_bytes):
     # Apply denoising
     denoised = cv2.fastNlMeansDenoising(gray)
     detector = cv2.QRCodeDetector()
-    retval, decoded_info, points, straight_qrcode = detector.detectAndDecodeMulti(denoised)
+    retval, decoded_info, points, straight_qrcode = detector.detectAndDecodeMulti(
+        denoised
+    )
     if retval:
         for i, info in enumerate(decoded_info):
             if info:  # Check if decoding was successful
